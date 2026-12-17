@@ -156,7 +156,7 @@ app.post("/api/test-email", async (req, res) => {
     res.status(400).json({ error: e.message });
   }
 });
-app.get("/api/status", (req, res) => res.json({ ...status, urlCount: config.urls.length }));
+app.get("/api/status", (req, res) => res.json({ ...status, enabled: config.enabled, urlCount: config.urls.length }));
 app.post("/api/check-now", (req, res) => {
   log("Manual check requested.");
   checkRequested = true;
