@@ -63,14 +63,14 @@ async function sendAlert() {
 }
 
 async function pageHasResale(page) {
-  return page.$eval('[data-testid="ticketTypeInfo"]', cards =>
+  return page.$$eval('[data-testid="ticketTypeInfo"]', cards =>
     cards.some(card => {
       const text = card.innerText || "";
       const resaleIcon = card.querySelector('svg[class*="IsmResaleIcon"]');
       return Boolean(
         resaleIcon &&
         /Resale-billetter/i.test(text) &&
-        /\\d+\\s+tilgjengelig/i.test(text)
+        /\d+\s+tilgjengelig/i.test(text)
       );
     })
   );
