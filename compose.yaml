@@ -1,0 +1,9 @@
+services:
+  ticketmaster-resale:
+    build: .
+    container_name: ticketmaster-resale
+    restart: unless-stopped
+    env_file:
+      - .env
+    init: true
+    shm_size: "1gb"
