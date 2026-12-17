@@ -1,14 +1,13 @@
 {
   "name": "ticketmaster-resale",
-  "version": "1.0.0",
-  "description": "Monitor Ticketmaster event pages for Resale availability and send email alerts.",
-  "main": "index.js",
-  "scripts": {
-    "start": "node index.js"
-  },
+  "version": "1.1.0",
+  "description": "Web UI to monitor Ticketmaster Resale event pages and send email alerts.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
   "type": "module",
   "dependencies": {
     "dotenv": "^16.4.5",
+    "express": "^4.21.2",
     "nodemailer": "^6.9.15",
     "puppeteer": "^21.11.0",
     "puppeteer-extra": "^3.3.6",
