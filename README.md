@@ -97,6 +97,8 @@ sudo docker compose down
 - Add, remove, and save multiple Ticketmaster event URLs
 - Configure Gmail SMTP host/port/account/app password, sender, and recipients
 - Send a test email to verify SMTP settings
+- Include the event title in Resale alert email subjects
+- Toggle web UI login protection in the Security tab (disabled login means anyone with network access can change settings)
 - Configure polling interval, extra page wait, and enable/pause monitoring
 - Detect actual Resale ticket cards using the Resale icon, label, and available-ticket count, rather than generic Resale text
 - View recent monitor activity and last check time
@@ -107,7 +109,7 @@ The monitor uses Puppeteer Extra with the Stealth plugin to load Ticketmaster ev
 
 ## Security and persistence
 
-- The web UI uses HTTP Basic Auth. Set a strong `ADMIN_PASSWORD`.
+- The web UI uses HTTP Basic Auth by default. Set a strong `ADMIN_PASSWORD`. Login protection can be disabled in the Security tab; only do this on a trusted private network, since anyone who can reach the app can change settings.
 - The app stores configuration, including SMTP credentials, in `./data/config.json`. Keep this directory private and back it up securely.
 - Do not commit `.env` or `data/config.json`.
 - For remote access, use HTTPS through a reverse proxy or access the app over a VPN. Basic Auth over plain HTTP does not encrypt traffic.
