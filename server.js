@@ -35,7 +35,7 @@ const defaults = {
   urls: [],
   checkIntervalSeconds: 60,
   pageWaitMs: 5000,
-  selector: "edp-quantity-filter-button",
+  
   smtpHost: "smtp.gmail.com",
   smtpPort: 587,
   smtpSecure: false,
@@ -64,6 +64,20 @@ const status = { running: false, lastCheck: null, lastError: "", events: [] };
 let browser = null;
 let stop = false;
 const alertedUrls = new Set();
+
+async function pageHasResale(page) {
+  return page.$eval('[data-testid="ticketTypeInfo"]', cards =>
+    cards.some(card => {
+      const text = card.innerText || "";
+      const resaleIcon = card.querySelector('svg[class*="IsmResaleIcon"]');
+      return Boolean(
+        resaleIcon &&
+        /Resale-billetter/i.test(text) &&
+        /\\d+\\s+tilgjengelig/i.test(text)
+      );
+    })
+  );
+}
 
 function log(message) {
   const entry = { time: new Date().toISOString(), message };
@@ -110,7 +124,6 @@ app.put("/api/config", (req, res) => {
     urls: [...new Set(cleanUrls)],
     checkIntervalSeconds: Math.max(30, Number(incoming.checkIntervalSeconds) || 60),
     pageWaitMs: Math.max(0, Math.min(60000, Number(incoming.pageWaitMs) || 0)),
-    selector: String(incoming.selector || defaults.selector).trim(),
     smtpHost: String(incoming.smtpHost || "smtp.gmail.com").trim(),
     smtpPort: Math.max(1, Number(incoming.smtpPort) || 587),
     smtpSecure: Boolean(incoming.smtpSecure),
@@ -167,15 +180,15 @@ async function monitor() {
             if (config.pageWaitMs) await new Promise(r => setTimeout(r, config.pageWaitMs));
             const html = await page.content();
             status.lastCheck = new Date().toISOString();
-            if (html.includes("Your browser hit a snag")) {
+            if (html.includes("Your browser hit a snag") || /identity verified|browsing activity has been paused/i.test(html)) {
               log("Ticketmaster browser snag/challenge on " + url);
               continue;
             }
-            if (html.includes(config.selector)) {
-              log("Resale selector found for " + url + " — sending alert");
+            if (await pageHasResale(page)) {
+              log("Actual Resale ticket card found for " + url + " — sending alert");
               await sendMail("Ticketmaster Resale may be available", "Resale indicator found on Ticketmaster event page. Please verify availability.\n\n" + url);
             } else {
-              log("No Resale indicator on " + url);
+              log("No available Resale ticket card found on " + url);
             }
           } catch (e) {
             status.lastError = e.message;
