@@ -54,7 +54,7 @@ async function sendAlert() {
       "Event: " + eventName,
       "URL: " + EVENT_URL,
       "",
-      "The page contains the Ticketmaster element: edp-quantity-filter-button.",
+      "The event page contains a Resale ticket card with an availability count.",
       "Please open the event and verify the available tickets.",
     ].join("\n"),
     html: `<h2>Ticketmaster Resale may be available</h2><p>Event: ${eventName}</p><p><a href="${EVENT_URL}">Open Ticketmaster event</a></p><p>Please verify the available tickets on Ticketmaster.</p>`,
@@ -63,8 +63,17 @@ async function sendAlert() {
 }
 
 async function pageHasResale(page) {
-  const html = await page.content();
-  return html.includes("edp-quantity-filter-button");
+  return page.$eval('[data-testid="ticketTypeInfo"]', cards =>
+    cards.some(card => {
+      const text = card.innerText || "";
+      const resaleIcon = card.querySelector('svg[class*="IsmResaleIcon"]');
+      return Boolean(
+        resaleIcon &&
+        /Resale-billetter/i.test(text) &&
+        /\\d+\\s+tilgjengelig/i.test(text)
+      );
+    })
+  );
 }
 
 async function run() {
@@ -88,12 +97,12 @@ async function run() {
       if (html.includes("Your browser hit a snag")) {
         console.warn("Ticketmaster returned a browser snag page.");
       } else if (await pageHasResale(page)) {
-        console.log("Resale indicator found.");
+        console.log("Available Resale ticket card found.");
         await sendAlert();
         notified = true;
         break;
       } else {
-        console.log("No Resale indicator found.");
+        console.log("No available Resale ticket card found.");
       }
     } catch (error) {
       console.error("Check failed:", error.message);
