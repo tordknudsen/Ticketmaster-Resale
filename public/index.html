@@ -35,9 +35,9 @@ small{color:var(--muted)}@media(max-width:650px){.grid{grid-template-columns:1fr
 <section class="panel"><h2>Monitor settings</h2><div class="grid">
 <div class="field"><label>Check interval (seconds, min 30)</label><input id="checkIntervalSeconds" type="number" min="30"></div>
 <div class="field"><label>Extra page wait (milliseconds)</label><input id="pageWaitMs" type="number" min="0"></div>
-<div class="field"><label>Resale detection HTML selector / text</label><input id="selector"></div>
+
 <div class="field"><label>Monitoring enabled</label><select id="enabled"><option value="true">Enabled</option><option value="false">Paused</option></select></div>
-</div><small>Detection currently checks whether the configured text appears in the rendered page HTML.</small></section>
+</div><small>Detection checks for a Ticketmaster Resale ticket card containing the Resale icon, label, and available-ticket count. Puppeteer Stealth is enabled.</small></section>
 <section class="panel"><div class="actions"><button id="save">Save configuration</button><button class="secondary" id="testEmail">Send test email</button><button class="secondary" id="checkNow">Check now</button></div></section>
 <section class="panel"><h2>Activity log</h2><div class="logs" id="logs">Loading…</div></section>
 </main>
@@ -45,8 +45,8 @@ small{color:var(--muted)}@media(max-width:650px){.grid{grid-template-columns:1fr
 const $=id=>document.getElementById(id);
 function notice(msg,ok=true){$("notice").className=ok?"ok":"err";$("notice").textContent=msg}
 function addUrl(value=""){const row=document.createElement("div");row.className="urlrow";const input=document.createElement("input");input.type="url";input.placeholder="https://www.ticketmaster.no/event/...";input.value=value;const del=document.createElement("button");del.className="danger";del.textContent="Remove";del.onclick=()=>row.remove();row.append(input,del);$("urls").append(row)}
-async function load(){const r=await fetch("/api/config");const c=await r.json();$("urls").innerHTML="";(c.urls.length?c.urls:[""]).forEach(addUrl);["smtpHost","smtpPort","smtpUser","smtpAppPassword","emailFrom","emailTo","checkIntervalSeconds","pageWaitMs","selector"].forEach(k=>$(k).value=c[k]??"");$("enabled").value=String(c.enabled)}
-async function save(){const c={urls:[...document.querySelectorAll("#urls input")].map(x=>x.value),smtpHost:$("smtpHost").value,smtpPort:Number($("smtpPort").value),smtpUser:$("smtpUser").value,smtpAppPassword:$("smtpAppPassword").value,smtpSecure:Number($("smtpPort").value)===465,emailFrom:$("emailFrom").value,emailTo:$("emailTo").value,checkIntervalSeconds:Number($("checkIntervalSeconds").value),pageWaitMs:Number($("pageWaitMs").value),selector:$("selector").value,enabled:$("enabled").value==="true"};const r=await fetch("/api/config",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});const d=await r.json();if(!r.ok)throw Error(d.error||"Save failed");notice("Configuration saved.");$("smtpAppPassword").value="********"}
+async function load(){const r=await fetch("/api/config");const c=await r.json();$("urls").innerHTML="";(c.urls.length?c.urls:[""]).forEach(addUrl);["smtpHost","smtpPort","smtpUser","smtpAppPassword","emailFrom","emailTo","checkIntervalSeconds","pageWaitMs"].forEach(k=>$(k).value=c[k]??"");$("enabled").value=String(c.enabled)}
+async function save(){const c={urls:[...document.querySelectorAll("#urls input")].map(x=>x.value),smtpHost:$("smtpHost").value,smtpPort:Number($("smtpPort").value),smtpUser:$("smtpUser").value,smtpAppPassword:$("smtpAppPassword").value,smtpSecure:Number($("smtpPort").value)===465,emailFrom:$("emailFrom").value,emailTo:$("emailTo").value,checkIntervalSeconds:Number($("checkIntervalSeconds").value),pageWaitMs:Number($("pageWaitMs").value),enabled:$("enabled").value==="true"};const r=await fetch("/api/config",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});const d=await r.json();if(!r.ok)throw Error(d.error||"Save failed");notice("Configuration saved.");$("smtpAppPassword").value="********"}
 $("addUrl").onclick=()=>addUrl();$("save").onclick=()=>save().catch(e=>notice(e.message,false));
 $("testEmail").onclick=async()=>{try{await save();const r=await fetch("/api/test-email",{method:"POST"});const d=await r.json();if(!r.ok)throw Error(d.error);notice(d.message)}catch(e){notice(e.message,false)}};
 $("checkNow").onclick=async()=>{await fetch("/api/check-now",{method:"POST"});notice("Manual check queued.")};
