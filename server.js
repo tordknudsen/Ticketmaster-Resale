@@ -15,21 +15,7 @@ const CONFIG_FILE = path.join(DATA_DIR, "config.json");
 fs.mkdirSync(DATA_DIR, { recursive: true });
 app.use(express.json({ limit: "100kb" }));
 
-if (!ADMIN_PASSWORD) {
-  console.error("ADMIN_PASSWORD must be set. Refusing to start an unprotected web UI.");
-  process.exit(1);
-}
-app.use((req, res, next) => {
-  const header = req.headers.authorization || "";
-  const [scheme, encoded] = header.split(" ");
-  if (scheme === "Basic" && encoded) {
-    const [user, pass] = Buffer.from(encoded, "base64").toString().split(":");
-    if (user === "admin" && pass === ADMIN_PASSWORD) return next();
-  }
-  res.set("WWW-Authenticate", 'Basic realm="Ticketmaster Resale"');
-  return res.status(401).send("Authentication required");
-});
-app.use(express.static("public"));
+
 
 const defaults = {
   urls: [],
@@ -43,7 +29,8 @@ const defaults = {
   smtpAppPassword: "",
   emailFrom: "",
   emailTo: "",
-  enabled: true
+  enabled: true,
+  authEnabled: true
 };
 function loadConfig() {
   if (!fs.existsSync(CONFIG_FILE)) {
@@ -60,6 +47,19 @@ function saveConfig(config) {
   fs.renameSync(tmp, CONFIG_FILE);
 }
 let config = loadConfig();
+app.use((req, res, next) => {
+  if (!config.authEnabled) return next();
+  if (!ADMIN_PASSWORD) return res.status(500).send("Login protection is enabled but ADMIN_PASSWORD is not configured.");
+  const header = req.headers.authorization || "";
+  const [scheme, encoded] = header.split(" ");
+  if (scheme === "Basic" && encoded) {
+    const [user, pass] = Buffer.from(encoded, "base64").toString().split(":");
+    if (user === "admin" && pass === ADMIN_PASSWORD) return next();
+  }
+  res.set("WWW-Authenticate", 'Basic realm="Ticketmaster Resale"');
+  return res.status(401).send("Authentication required");
+});
+app.use(express.static("public"));
 const status = { running: false, lastCheck: null, lastError: "", events: [] };
 let browser = null;
 let stop = false;
@@ -131,7 +131,8 @@ app.put("/api/config", (req, res) => {
     smtpAppPassword: appPass,
     emailFrom: String(incoming.emailFrom || "").trim(),
     emailTo: String(incoming.emailTo || "").trim(),
-    enabled: Boolean(incoming.enabled)
+    enabled: Boolean(incoming.enabled),
+    authEnabled: incoming.authEnabled === undefined ? config.authEnabled : Boolean(incoming.authEnabled)
   };
   saveConfig(config);
   log("Configuration saved.");
