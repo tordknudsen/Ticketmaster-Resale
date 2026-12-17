@@ -63,6 +63,7 @@ let config = loadConfig();
 const status = { running: false, lastCheck: null, lastError: "", events: [] };
 let browser = null;
 let stop = false;
+const alertedUrls = new Set();
 
 function log(message) {
   const entry = { time: new Date().toISOString(), message };
