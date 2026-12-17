@@ -19,7 +19,8 @@ Open `http://YOUR-SERVER-IP:8080` and sign in with username `admin` and the `ADM
 - Add, remove, and save multiple Ticketmaster event URLs
 - Configure Gmail SMTP host/port/account/app password, sender, and recipients
 - Send a test email button (verifies SMTP and sends a test)
-- Configure polling interval, extra page wait, detection text, and enable/pause monitoring
+- Configure polling interval, extra page wait, and enable/pause monitoring
+- Detect actual Resale ticket cards using the Resale icon, label, and available-ticket count (rather than generic Resale text)
 - See recent monitor activity and last check time
 
 For Gmail, enable 2-Step Verification on the Google account and create an App Password. Use `smtp.gmail.com`, port `587`, STARTTLS (secure toggle off), Gmail account as SMTP username, and the app password. Do not use your normal Google password.
