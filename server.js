@@ -187,7 +187,10 @@ async function monitor() {
             }
             if (await pageHasResale(page)) {
               log("Actual Resale ticket card found for " + url + " — sending alert");
-              await sendMail("Ticketmaster Resale may be available", "Resale indicator found on Ticketmaster event page. Please verify availability.\n\n" + url);
+              const eventTitle = await page.title().catch(() => "");
+              const cleanTitle = eventTitle.replace(/\\s*[-|–]\\s*Ticketmaster.*$/i, "").trim();
+              const subjectTitle = cleanTitle || new URL(url).pathname.split("/").filter(Boolean).slice(-2, -1)[0] || "Ticketmaster event";
+              await sendMail("Resale available — " + subjectTitle, "Resale indicator found on Ticketmaster event page. Please verify availability.\n\n" + url);
             } else {
               log("No available Resale ticket card found on " + url);
             }
