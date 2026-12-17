@@ -1,21 +1,17 @@
 {
-  "name": "alertix-scraper",
+  "name": "ticketmaster-resale",
   "version": "1.0.0",
-  "description": "",
+  "description": "Monitor Ticketmaster event pages for Resale availability and send email alerts.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "module",
   "dependencies": {
-    "aws-sdk": "^2.1446.0",
-    "puppeteer": "^21.1.1",
+    "dotenv": "^16.4.5",
+    "nodemailer": "^6.9.15",
+    "puppeteer": "^21.11.0",
     "puppeteer-extra": "^3.3.6",
-    "puppeteer-extra-plugin-stealth": "^2.11.2",
-    "twilio": "^4.16.0",
-    "zyte-smartproxy-puppeteer": "^1.0.18"
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
   }
 }
