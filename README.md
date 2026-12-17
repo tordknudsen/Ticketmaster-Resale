@@ -1,57 +1,35 @@
 # Ticketmaster Resale
 
-A Docker-based Ticketmaster Resale monitor based on [Alertix](https://github.com/cozma/alertix). It checks an event page for Ticketmaster's `edp-quantity-filter-button` element and sends an email when that indicator appears.
+Docker app with a simple web UI for managing Ticketmaster event URLs, monitor settings, Gmail SMTP app-password configuration, and test emails. Based on [Alertix](https://github.com/cozma/alertix).
 
-> **Important:** This is a page-HTML heuristic inherited from Alertix, not a verified Resale inventory API. It detects the presence of a selector; it does not confirm ticket count or price. Verify availability on Ticketmaster.
+## Deploy
 
-## Run with Docker Compose
+```bash
+git clone https://github.com/tordknudsen/Ticketmaster-Resale.git
+cd Ticketmaster-Resale
+cp .env.example .env
+nano .env
+sudo docker compose up -d --build
+```
 
-1. Clone the repository and enter its directory:
-   ```bash
-   git clone https://github.com/tordknudsen/Ticketmaster-Resale.git
-   cd Ticketmaster-Resale
-   ```
-2. Create configuration:
-   ```bash
-   cp .env.example .env
-   ```
-3. Edit `.env` with the event URL and SMTP details.
-4. Build and start:
-   ```bash
-   sudo docker compose up -d --build
-   ```
-5. Follow logs:
-   ```bash
-   sudo docker compose logs -f
-   ```
-6. Stop:
-   ```bash
-   sudo docker compose down
-   ```
+Open `http://YOUR-SERVER-IP:8080` and sign in with username `admin` and the `ADMIN_PASSWORD` from .env.
 
-## Configuration
+## Web UI
 
-| Variable | Description | Default |
-|---|---|---|
-| `EVENT_URL` | Full Ticketmaster event URL | Required |
-| `CHECK_INTERVAL_SECONDS` | Seconds between checks (minimum 15) | `60` |
-| `PAGE_WAIT_MS` | Extra wait after page load | `5000` |
-| `SMTP_HOST` | SMTP server hostname | Required |
-| `SMTP_PORT` | SMTP port | `587` |
-| `SMTP_SECURE` | Implicit TLS; usually true for port 465 | `false` |
-| `SMTP_USER` | SMTP username | Required |
-| `SMTP_PASS` | SMTP password/app password | Required |
-| `EMAIL_FROM` | Sender address | Required |
-| `EMAIL_TO` | Recipient(s), comma-separated | Required |
+- Add, remove, and save multiple Ticketmaster event URLs
+- Configure Gmail SMTP host/port/account/app password, sender, and recipients
+- Send a test email button (verifies SMTP and sends a test)
+- Configure polling interval, extra page wait, detection text, and enable/pause monitoring
+- See recent monitor activity and last check time
 
-Keep `.env` private. It is excluded from Git.
+For Gmail, enable 2-Step Verification on the Google account and create an App Password. Use `smtp.gmail.com`, port `587`, STARTTLS (secure toggle off), Gmail account as SMTP username, and the app password. Do not use your normal Google password.
 
-## Behaviour
+## Security
 
-- Runs Chromium headlessly inside Docker.
-- Reopens the configured event page repeatedly.
-- Sends one email when the Resale indicator appears, then stops checking.
-- Logs check results and errors to Docker logs.
-- Handles Docker stop signals gracefully.
+- Web UI uses HTTP Basic Auth; set a strong `ADMIN_PASSWORD` in `.env`.
+- Config is stored in `./data/config.json` on the host and persists across container updates. It includes SMTP credentials, so protect this directory and do not commit it.
+- For remote access, put the UI behind HTTPS/reverse proxy or VPN; Basic Auth over plain HTTP is not encrypted.
 
-Ticketmaster may change its markup or challenge automated browsers. In that case the selector may stop working or the page may fail to load.
+## Monitoring logic
+
+The monitor checks each saved event URL for the configured string in rendered HTML (default `edp-quantity-filter-button`) and emails whenever it finds it. It does not deduplicate alerts; if the indicator remains present, it can send another alert each polling cycle. This heuristic may not correspond exactly to available Resale inventory; verify on Ticketmaster.
